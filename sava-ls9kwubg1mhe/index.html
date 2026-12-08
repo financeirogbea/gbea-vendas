@@ -227,7 +227,7 @@ function setupCompany(){
   const notes=[];
   notes.push(company.hasOrders?'Esta empresa traz número da venda, então o painel mostra o número de atendimentos.':'Esta empresa exporta o relatório em formato resumido (sem número da venda): não há contagem de atendimentos.');
   if(company.id==='serra') notes.push('Canais: Tap House (origem Balcony), Chopeira em Casa e Atacado (vendas sem origem informada, separadas conforme orientação).');
-  if(dayMax-dayMin>45) notes.push(company.id==='casa'?'Histórico de janeiro/2025 em diante (dashboards anuais de 2025 e jan–out/2026, planilha de 01 a 15/11 e relatórios semanais). A aba Ano a ano compara 2025 e 2026.':'Histórico de abril em diante, vindo do relatório anual (mesmos dados da versão semanal onde se sobrepõem).');
+  if(dayMax-dayMin>45) notes.push(company.id==='casa'?'Histórico de janeiro/2025 em diante (dashboards anuais de 2025 e jan–out/2026, planilha de 01 a 15/11 e relatórios semanais). A aba Ano a ano compara os anos.':company.id==='feitoria'?'Histórico desde jun/2021: sistema antigo até 11/03/2026 (sem informação de turno, aparece como "Sem turno"; 12 a 31/03 sem vendas registradas), depois relatório anual e semanas. A aba Ano a ano compara os anos.':'Histórico de abril em diante, vindo do relatório anual (mesmos dados da versão semanal onde se sobrepõem).');
   if(company.id==='casa') notes.push('Vendas sem origem informada foram incorporadas ao canal "Atendimento". Classes agrupam categorias (Produção, Restaurante, Bebidas restaurante, Loja, Cafés, Rotisseria, Vinhos); categorias fora dessa lista ficam em "Outros".');
   document.getElementById('companyHint').textContent=notes.join(' ');
   const rc=document.getElementById('rankCategory');
