@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Vendas CD Produção (quantidades)</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+[hidden]{display:none!important}
+
+:root{--bg:#f6f5f1;--card:#ffffff;--text:#1f1f1c;--text2:#5d5c56;--border:#e1e0d9;--accent:#2a78d6;--green:#1baf7a;--amber:#d98e00;--red:#d4452f;--radius:10px;--hover:#f0efe9}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#141619;--card:#1d2024;--text:#ebe9e4;--text2:#a5a39c;--border:#33363c;--accent:#5a9cf0;--green:#3ec796;--amber:#e3a72a;--red:#ef6a55;--hover:#262a2f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141619;--card:#1d2024;--text:#ebe9e4;--text2:#a5a39c;--border:#33363c;--accent:#5a9cf0;--green:#3ec796;--amber:#e3a72a;--red:#ef6a55;--hover:#262a2f;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font:14px/1.45 Arial,Helvetica,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top h1{margin:0;font-size:22px}
+header.top p{margin:4px 0 14px;color:var(--text2);font-size:13px}
+.segmented{display:inline-flex;flex-wrap:wrap;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--card)}
+.segmented button{border:none;background:transparent;padding:7px 13px;font-size:13px;cursor:pointer;color:var(--text2);border-right:1px solid var(--border)}
+.segmented button:last-child{border-right:none}
+.segmented button.active{background:var(--accent);color:#fff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .segmented button.active{color:#0b1520}}
+:root[data-theme="dark"] .segmented button.active{color:#0b1520}
+.segmented button:hover:not(.active){background:var(--hover)}
+.companies .segmented button{font-size:14px;padding:9px 16px;font-weight:600}
+.filterbar{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;margin:14px 0 6px}
+.filter-group{display:flex;align-items:center;gap:8px}
+.filter-label{font-size:12px;color:var(--text2);text-transform:uppercase;letter-spacing:.04em}
+.daterange{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;color:var(--text2)}
+.daterange input,select,input[type=search]{border:1px solid var(--border);border-radius:6px;padding:6px 8px;font-size:13px;background:var(--card);color:var(--text)}
+.daterange button,.btn{color:var(--text);border:1px solid var(--border);background:var(--card);border-radius:6px;padding:6px 10px;font-size:12px;cursor:pointer}
+.hint{font-size:12px;color:var(--text2);margin:6px 0 0}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin:18px 0 16px;overflow-x:auto}
+.tabbtn{border:none;background:transparent;padding:10px 14px;font-size:14px;cursor:pointer;color:var(--text2);border-bottom:2px solid transparent;white-space:nowrap}
+.tabbtn.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+.tabpanel{display:none}.tabpanel.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.kpi{grid-column:span 2;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+.kpi .label{font-size:12px;color:var(--text2)}.kpi .value{font-size:24px;font-weight:700;margin:2px 0}.kpi .sub{font-size:12px;color:var(--text2)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;grid-column:span 3;min-width:0}
+.card.full{grid-column:span 6}
+.card h3{margin:0 0 10px;font-size:14px}
+.chartbox{position:relative;height:260px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--border);text-align:left}
+th{font-size:11.5px;color:var(--text2);text-transform:uppercase;letter-spacing:.03em;position:sticky;top:0;background:var(--card)}
+.num{text-align:right;white-space:nowrap}
+.table-scroll{max-height:420px;overflow:auto}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:14px;padding:3px 10px;font-size:12px;color:#fff}
+.chip button{border:none;background:transparent;color:#fff;cursor:pointer;font-size:14px;padding:0}
+.sugg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.sugg button{color:var(--text);border:1px dashed var(--border);background:var(--card);border-radius:14px;padding:3px 10px;font-size:12px;cursor:pointer}
+.insight-grid{display:grid;align-items:start;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.insight-card{background:var(--card);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius);padding:16px 18px}
+.insight-card.warning{border-left-color:var(--amber)}.insight-card.positive{border-left-color:var(--green)}
+.insight-card h4{margin:0 0 6px;font-size:13.5px}
+.insight-card .stat{font-size:20px;font-weight:700;margin:2px 0 4px}
+.insight-card p{margin:0;font-size:13px;color:var(--text2)}
+.insight-toggle{margin-top:10px;border:none;background:transparent;color:var(--accent);font-size:12px;font-weight:600;cursor:pointer;padding:0}
+.insight-details{margin-top:10px;border-top:1px solid var(--border);padding-top:10px;overflow-x:auto}
+.insight-details table{font-size:12px}
+.empty{color:var(--text2);padding:20px;text-align:center}
+.delta{font-size:12.5px;font-weight:600;margin-top:4px}.delta.up{color:var(--green)}.delta.down{color:var(--red)}.delta.flat,.delta.na{color:var(--text2);font-weight:500}
+.var-up{color:var(--green)}.var-down{color:var(--red)}
+footer{margin-top:26px;font-size:12px;color:var(--text2)}
+@media(max-width:760px){.grid{grid-template-columns:1fr 1fr}.kpi{grid-column:span 1}.card,.card.full{grid-column:span 2}.split{grid-template-columns:1fr}.chartbox{height:230px}.insight-grid{grid-template-columns:1fr}table{min-width:0}.table-scroll{overflow-x:auto}header.top h1{font-size:19px}}
+</style>
+</head>
+<body>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<div class="wrap">
+  <header class="top">
+    <h1>Grupo GBEA — Vendas de produtos</h1>
+    <p id="subtitle"></p>
+  </header>
+  <div class="companies"><div class="segmented" id="companyFilter"></div></div>
+  <div class="filterbar">
+    <div class="filter-group" id="canalGroup"><span class="filter-label">Canal</span><div class="segmented" id="canalFilter"></div></div>
+    <div class="filter-group" id="turnoGroup"><span class="filter-label">Turno</span><div class="segmented" id="turnoFilter"></div></div>
+    <div class="daterange"><span>Período</span><input type="date" id="dateFrom"><span>até</span><input type="date" id="dateTo"><button id="resetDates">Período completo</button></div>
+  </div>
+  <p class="hint" id="companyHint"></p>
+  <div class="tabs" id="tabs">
+    <button class="tabbtn active" data-tab="geral">Visão geral</button>
+    <button class="tabbtn" data-tab="dia">Dia a dia</button>
+    <button class="tabbtn" data-tab="mensal" id="tabMensalBtn" hidden>Mensal</button>
+    <button class="tabbtn" data-tab="curva">Curva de produtos</button>
+    <button class="tabbtn" data-tab="insights">Insights</button>
+  </div>
+
+  <div class="tabpanel active" id="tab-geral">
+    <div class="grid" id="kpiGrid"></div>
+    <div class="grid" style="margin-top:14px">
+      <div class="card"><h3>Quantidade por dia da semana</h3><div class="chartbox"><canvas id="chartWeekday"></canvas></div></div>
+      <div class="card full" id="clsCard" style="display:none"><h3>Quantidade por classe</h3>
+        <div class="split"><div class="chartbox" style="height:260px"><canvas id="chartClass"></canvas></div>
+        <div class="table-scroll"><table><thead><tr><th>Classe</th><th class="num">Qtde</th><th class="num">% do total</th></tr></thead><tbody id="clsBody"></tbody></table></div></div></div>
+      <div class="card full"><h3 id="catTitle">Quantidade por categoria</h3>
+        <div class="split"><div class="chartbox" id="catBox"><canvas id="chartCategory"></canvas></div>
+        <div class="table-scroll"><table><thead><tr><th>Categoria</th><th class="num">Qtde</th><th class="num">% do total</th></tr></thead><tbody id="catBody"></tbody></table></div></div></div>
+      <div class="card full" id="segCard"><h3 id="segTitle">Quantidade por canal</h3>
+        <div class="split"><div class="chartbox" style="height:220px"><canvas id="chartSeg"></canvas></div>
+        <div class="table-scroll"><table><thead id="segHead"></thead><tbody id="segBody"></tbody></table></div></div></div>
+      <div class="card full"><h3>Ranking de produtos</h3>
+        <div class="controls"><select id="rankCategory"></select><input type="search" id="rankSearch" placeholder="Buscar produto"><select id="rankSort" hidden><option value="qtde">Ordenar por quantidade</option></select></div>
+        <div class="table-scroll"><table><thead><tr><th>#</th><th>Produto</th><th>Categoria</th><th class="num">Qtde</th><th class="num">% do total</th><th class="num">Var. vs sem. ant.</th></tr></thead><tbody id="rankBody"></tbody></table></div></div>
+    </div>
+  </div>
+
+  <div class="tabpanel" id="tab-dia">
+    <div class="grid">
+      <div class="card full"><h3>Quantidade por dia</h3><div class="chartbox"><canvas id="chartDaily"></canvas></div></div>
+      <div class="card full"><h3>Resumo diário</h3><div class="table-scroll"><table><thead id="dayHead"></thead><tbody id="dayBody"></tbody></table></div></div>
+    </div>
+  </div>
+
+  <div class="tabpanel" id="tab-mensal">
+    <p class="hint" style="margin:0 0 12px" id="mensalHint"></p>
+    <div class="grid">
+      <div class="card"><h3 id="mTitleV">Quantidade por mês</h3><div class="chartbox"><canvas id="chartMonthV"></canvas></div></div>
+      <div class="card" id="mCardQ"><h3>Itens vendidos por mês</h3><div class="chartbox"><canvas id="chartMonthQ"></canvas></div></div>
+      <div class="card full"><h3>Resumo mensal</h3><div class="table-scroll"><table><thead id="monthHead"></thead><tbody id="monthBody"></tbody></table></div></div>
+    </div>
+  </div>
+
+  <div class="tabpanel" id="tab-curva">
+    <div class="card full" style="grid-column:auto">
+      <h3>Curva de produtos e categorias</h3>
+      <div class="controls">
+        <div class="segmented" id="curvaMode"><button data-m="prod" class="active">Produtos</button><button data-m="cat">Categorias</button></div>
+        <div class="segmented" id="curvaGran"><button data-g="dia">Dia</button><button data-g="sem">Semana</button><button data-g="mes">Mês</button></div>
+        <div class="segmented" id="curvaMetric" hidden><button data-k="qtde" class="active">Quantidade</button></div>
+        <input type="search" id="curvaSearch" placeholder="Buscar para adicionar">
+        <button class="btn" id="curvaReset">Voltar ao top 5</button>
+      </div>
+      <div class="chips" id="curvaChips"></div>
+      <div class="sugg" id="curvaSugg"></div>
+      <div class="chartbox" style="height:340px"><canvas id="chartCurva"></canvas></div>
+    </div>
+  </div>
+
+  <div class="tabpanel" id="tab-insights">
+    <p class="hint" style="margin:0 0 12px">Os insights acompanham a empresa, o canal/turno e o período selecionados acima. Use "Ver detalhes" para abrir a tabela por trás de cada um.</p>
+    <div class="insight-grid" id="insightsGrid"></div>
+  </div>
+  <footer id="footer"></footer>
+</div>
+<script>
+const DATA = {"dateStart":"2026-11-16","companies":[{"id":"cd","name":"CD Produção","canais":[],"turnos":[],"products":["Baguete","Bolo Banana integral","Bolo Banana integral grande","Bolo Mesclado","Bolo de Fuba","Bolo do Dia","Brownie","Burrata de Bufala 120g","Cheese Cake F Vermelhas Inteir","Ciabata","Cinnamon Roll","Cinnamon Roll Folheado","Cookie de Baunilha","Cookie de Nutella","Croissant Amendoa Redondo","Croissant Nutella com Avelã","Croissant Pistache","Croissant Tradicional","Danish 4 Queijos","Danish Caprese","Eclair de Chocolate","Focaccia","Massa Pao - Feitoria 150g","Massa Pizza - Casa Cônego","Massa Pizza - Feitoria 250g","Massa de Pizza - Brotinho Rua Shop Pizza","Massa de Pizza - Rua Pizza Shop","Mini Brioche","Pain Au Chocolat","Pao 100% Integral","Pao Bisnaguinha","Pao Cachorro Quente","Pao Frances","Pao Petropolis","Pastel de Nata","Pizza Au Taglio Calabresa","Pizza Au Taglio Tres Queijos","Pão Australiano","Pão Hamburguer Rua Burguer","Pão Rua Burguer","Pão de Batata - Hamburguer Feitoria","Pão de Queijo Coquetel Forno de Minas","Sourdough","Sourdough 70% Integral","Sourdough Parmesao","Torrada de Sourdough","Torta Inteira Alpino","Torta Inteira Cafe C/ Cachaca","Torta Inteira Chocolate","Torta Inteira Maracujá Choco","Torta Inteira Red Velvet"],"categories":["Confeitaria","Padaria"],"hasOrders":false}],"records":{"cd":[[14,-1,-1,0,1,23.0,23.0],[14,-1,-1,8,0,1.0,1.0],[14,-1,-1,10,1,18.0,18.0],[14,-1,-1,13,0,9.0,9.0],[14,-1,-1,17,1,26.0,26.0],[14,-1,-1,18,1,6.0,6.0],[14,-1,-1,32,1,14.4,14.4],[14,-1,-1,35,1,8.0,8.0],[14,-1,-1,36,1,8.0,8.0],[14,-1,-1,38,1,9.0,9.0],[14,-1,-1,42,1,10.0,10.0],[14,-1,-1,43,1,8.0,8.0],[14,-1,-1,44,1,6.0,6.0],[14,-1,-1,45,1,9.0,9.0],[15,-1,-1,0,1,22.0,22.0],[15,-1,-1,6,0,9.0,9.0],[15,-1,-1,8,0,1.0,1.0],[15,-1,-1,11,1,8.0,8.0],[15,-1,-1,15,1,8.0,8.0],[15,-1,-1,16,1,8.0,8.0],[15,-1,-1,17,1,16.0,16.0],[15,-1,-1,18,1,6.0,6.0],[15,-1,-1,20,0,10.0,10.0],[15,-1,-1,21,1,6.0,6.0],[15,-1,-1,32,1,8.5,8.5],[15,-1,-1,42,1,8.0,8.0],[15,-1,-1,43,1,8.0,8.0],[15,-1,-1,44,1,8.0,8.0],[15,-1,-1,45,1,19.0,19.0],[16,-1,-1,0,1,22.0,22.0],[16,-1,-1,7,1,4.0,4.0],[16,-1,-1,12,0,32.0,32.0],[16,-1,-1,13,0,25.0,25.0],[16,-1,-1,20,0,26.0,26.0],[16,-1,-1,21,1,6.0,6.0],[16,-1,-1,23,1,61.0,61.0],[16,-1,-1,29,1,22.0,22.0],[16,-1,-1,32,1,30.0,30.0],[16,-1,-1,33,1,15.0,15.0],[16,-1,-1,35,1,8.0,8.0],[16,-1,-1,36,1,8.0,8.0],[16,-1,-1,42,1,8.0,8.0],[16,-1,-1,43,1,8.0,8.0],[16,-1,-1,44,1,8.0,8.0],[16,-1,-1,48,0,2.0,2.0],[16,-1,-1,49,0,1.0,1.0],[17,-1,-1,0,1,34.0,34.0],[17,-1,-1,1,0,16.0,16.0],[17,-1,-1,6,0,6.0,6.0],[17,-1,-1,11,1,13.0,13.0],[17,-1,-1,13,0,9.0,9.0],[17,-1,-1,15,1,10.0,10.0],[17,-1,-1,16,1,10.0,10.0],[17,-1,-1,17,1,37.0,37.0],[17,-1,-1,18,1,5.0,5.0],[17,-1,-1,19,1,5.0,5.0],[17,-1,-1,21,1,6.0,6.0],[17,-1,-1,32,1,27.0,27.0],[17,-1,-1,33,1,10.0,10.0],[17,-1,-1,35,1,16.0,16.0],[17,-1,-1,36,1,16.0,16.0],[17,-1,-1,38,1,260.0,260.0],[17,-1,-1,42,1,9.0,9.0],[17,-1,-1,43,1,12.0,12.0],[17,-1,-1,44,1,10.0,10.0],[17,-1,-1,46,0,1.0,1.0],[17,-1,-1,47,0,1.0,1.0],[18,-1,-1,0,1,33.0,33.0],[18,-1,-1,2,0,5.0,5.0],[18,-1,-1,3,0,3.0,3.0],[18,-1,-1,4,0,4.0,4.0],[18,-1,-1,5,0,1.0,1.0],[18,-1,-1,6,0,2.0,2.0],[18,-1,-1,9,1,14.0,14.0],[18,-1,-1,11,1,10.0,10.0],[18,-1,-1,12,0,1.0,1.0],[18,-1,-1,13,0,12.0,12.0],[18,-1,-1,14,1,6.0,6.0],[18,-1,-1,17,1,13.0,13.0],[18,-1,-1,18,1,6.0,6.0],[18,-1,-1,19,1,6.0,6.0],[18,-1,-1,20,0,9.0,9.0],[18,-1,-1,21,1,6.0,6.0],[18,-1,-1,22,1,121.0,121.0],[18,-1,-1,23,1,61.0,61.0],[18,-1,-1,24,1,120.0,120.0],[18,-1,-1,25,1,40.0,40.0],[18,-1,-1,26,1,30.0,30.0],[18,-1,-1,30,1,4.0,4.0],[18,-1,-1,31,1,10.0,10.0],[18,-1,-1,32,1,11.4,11.4],[18,-1,-1,33,1,5.0,5.0],[18,-1,-1,34,1,10.0,10.0],[18,-1,-1,35,1,16.0,16.0],[18,-1,-1,36,1,16.0,16.0],[18,-1,-1,37,1,90.0,90.0],[18,-1,-1,38,1,910.0,910.0],[18,-1,-1,40,1,120.0,120.0],[18,-1,-1,41,1,1.0,1.0],[18,-1,-1,42,1,13.0,13.0],[18,-1,-1,43,1,12.0,12.0],[18,-1,-1,44,1,10.0,10.0],[18,-1,-1,46,0,1.0,1.0],[18,-1,-1,47,0,1.0,1.0],[18,-1,-1,50,0,2.0,2.0],[19,-1,-1,0,1,33.0,33.0],[19,-1,-1,8,0,2.0,2.0],[19,-1,-1,9,1,14.0,14.0],[19,-1,-1,11,1,20.0,20.0],[19,-1,-1,12,0,19.0,19.0],[19,-1,-1,13,0,19.0,19.0],[19,-1,-1,14,1,16.0,16.0],[19,-1,-1,15,1,8.0,8.0],[19,-1,-1,16,1,7.0,7.0],[19,-1,-1,17,1,32.0,32.0],[19,-1,-1,18,1,9.0,9.0],[19,-1,-1,19,1,10.0,10.0],[19,-1,-1,20,0,19.0,19.0],[19,-1,-1,27,1,9.0,9.0],[19,-1,-1,28,1,16.0,16.0],[19,-1,-1,32,1,33.0,33.0],[19,-1,-1,34,1,15.0,15.0],[19,-1,-1,39,1,8.0,8.0],[19,-1,-1,40,1,12.0,12.0],[19,-1,-1,41,1,1.0,1.0],[19,-1,-1,42,1,10.0,10.0],[19,-1,-1,43,1,8.0,8.0],[19,-1,-1,44,1,10.0,10.0],[19,-1,-1,48,0,1.0,1.0],[20,-1,-1,0,1,33.0,33.0],[20,-1,-1,11,1,19.0,19.0],[20,-1,-1,17,1,41.0,41.0],[20,-1,-1,18,1,10.0,10.0],[20,-1,-1,19,1,8.0,8.0],[20,-1,-1,21,1,6.0,6.0],[20,-1,-1,32,1,7.2,7.2],[20,-1,-1,34,1,16.0,16.0],[20,-1,-1,36,1,32.0,32.0],[20,-1,-1,42,1,12.0,12.0],[20,-1,-1,44,1,8.0,8.0]]},"orders":{}};
+const COLORS=['#2a78d6','#1baf7a','#eb6834','#4a3aa7','#d98e00','#c2417e','#0f8ea3','#7a8a1c'];
+const DOW=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const DOW_ORDER=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
+const START=Date.parse(DATA.dateStart+'T00:00:00Z');
+const brl=(v)=>Math.round(v).toLocaleString('pt-BR');
+const brl2=(v)=>v.toLocaleString('pt-BR',{maximumFractionDigits:1});
+const num=(v)=>Math.round(v).toLocaleString('pt-BR');
+const num1=(v)=>v.toLocaleString('pt-BR',{maximumFractionDigits:1});
+const pct=(v)=>v.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
+const dayDate=(o)=>new Date(START+o*86400000);
+const dayLabel=(o)=>{const d=dayDate(o);return String(d.getUTCDate()).padStart(2,'0')+'/'+String(d.getUTCMonth()+1).padStart(2,'0');};
+const iso=(o)=>dayDate(o).toISOString().slice(0,10);
+const isoToDay=(s)=>Math.round((Date.parse(s+'T00:00:00Z')-START)/86400000);
+const dowOf=(o)=>DOW[dayDate(o).getUTCDay()];
+const esc=(s)=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+let company=DATA.companies[0], canal=-1, turno=-1, tab='geral';
+let charts={};
+let dayMax=0,dayMin=0,from=0,to=0;
+function setRange(reset){let mn=1e9,mx=-1e9;DATA.records[company.id].forEach(r=>{if(r[0]<mn)mn=r[0];if(r[0]>mx)mx=r[0];});dayMin=mn;dayMax=mx;
+  if(reset||from<mn||to>mx||from>to){from=Math.max(mn,mx-6);to=mx;}}
+setRange(true);
+function killChart(k){if(charts[k]){charts[k].destroy();delete charts[k];}}
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+function mk(k,id,cfg){Chart.defaults.color=css('--text2');Chart.defaults.borderColor=css('--border');killChart(k);charts[k]=new Chart(document.getElementById(id),cfg);}
+
+const PCT=(a,b)=>b>0?(a/b-1)*100:null;
+function prevRange(){const len=to-from+1;const pf=from-len,pt=from-1;return pf>=dayMin?{pf,pt,len}:null;}
+function prevLabel(){const r=prevRange();if(!r)return '';return (to-from+1===7?'vs semana anterior':'vs período anterior')+' ('+dayLabel(r.pf)+' a '+dayLabel(r.pt)+')';}
+function recsPrev(){const r=prevRange();if(!r)return null;return DATA.records[company.id].filter(x=>x[0]>=r.pf&&x[0]<=r.pt&&(canal<0||x[1]===canal)&&(turno<0||x[2]===turno));}
+function ordsPrev(){const r=prevRange();if(!r)return null;return (DATA.orders[company.id]||[]).filter(o=>o[0]>=r.pf&&o[0]<=r.pt&&(canal<0||o[1]===canal));}
+function deltaHtml(cur,prev){
+  if(prev===null||prev===undefined)return '<div class="delta na">sem semana anterior para comparar</div>';
+  const p=PCT(cur,prev);if(p===null)return '<div class="delta na">sem base de comparação</div>';
+  const cls=Math.abs(p)<0.05?'flat':p>0?'up':'down';const ar=cls==='flat'?'■':p>0?'▲':'▼';
+  return `<div class="delta ${cls}">${ar} ${(p>0?'+':'')+p.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})}% ${prevLabel()}</div>`;
+}
+function varCell(cur,prev){const p=PCT(cur,prev);if(p===null)return '<span class="hint">novo</span>';const cls=Math.abs(p)<0.05?'':p>0?'var-up':'var-down';return `<span class="${cls}">${p>0?'▲ +':p<0?'▼ ':''}${p.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})}%</span>`;}
+function recs(){
+  return DATA.records[company.id].filter(r=>r[0]>=from&&r[0]<=to&&(canal<0||r[1]===canal)&&(turno<0||r[2]===turno));
+}
+function ords(){
+  return (DATA.orders[company.id]||[]).filter(o=>o[0]>=from&&o[0]<=to&&(canal<0||o[1]===canal));
+}
+function agg(rs,keyFn){const m={};rs.forEach(r=>{const k=keyFn(r);(m[k]||(m[k]={q:0,v:0}));m[k].q+=r[5];m[k].v+=r[6];});return m;}
+const prodName=(r)=>company.products[r[3]], catName=(r)=>company.categories[r[4]];
+
+function seg(label,items,active,cb,el){
+  el.innerHTML=[['-1','Todos']].concat(items.map((t,i)=>[String(i),t])).map(([v,t])=>`<button data-v="${v}" class="${String(active)===v?'active':''}">${esc(t)}</button>`).join('');
+  el.onclick=(e)=>{const b=e.target.closest('button');if(!b)return;cb(parseInt(b.dataset.v));};
+}
+function setupCompany(){
+  document.getElementById('companyFilter').innerHTML=DATA.companies.map(c=>`<button data-id="${c.id}" class="${c.id===company.id?'active':''}">${esc(c.name)}</button>`).join('');
+  const multiCanal=company.canais.length>1, multiTurno=company.turnos.length>1;
+  document.getElementById('canalGroup').style.display=multiCanal?'flex':'none';
+  document.getElementById('turnoGroup').style.display=multiTurno?'flex':'none';
+  if(multiCanal) seg('Canal',company.canais,canal,(v)=>{canal=v;setupFilters();renderAll();},document.getElementById('canalFilter'));
+  if(multiTurno) seg('Turno',company.turnos,turno,(v)=>{turno=v;setupFilters();renderAll();},document.getElementById('turnoFilter'));
+  const notes=[];
+  notes.push(company.hasOrders?'Esta empresa traz número da venda, então o painel mostra o número de atendimentos.':'Esta empresa exporta o relatório em formato resumido (sem número da venda): não há contagem de atendimentos.');
+  if(company.id==='serra') notes.push('Canais: Tap House (origem Balcony), Chopeira em Casa e Atacado (vendas sem origem informada, separadas conforme orientação).');
+  if(dayMax-dayMin>45) notes.push('Histórico de abril em diante, vindo do relatório anual (mesmos dados da versão semanal onde se sobrepõem).');
+  if(company.id==='casa') notes.push('Vendas sem origem informada foram incorporadas ao canal "Atendimento". Classes agrupam categorias (Produção, Restaurante, Bebidas restaurante, Loja, Cafés, Rotisseria, Vinhos); categorias fora dessa lista ficam em "Outros".');
+  document.getElementById('companyHint').textContent=notes.join(' ');
+  const rc=document.getElementById('rankCategory');
+  rc.innerHTML='<option value="">Todas as categorias</option>'+company.categories.map((c,i)=>`<option value="${i}">${esc(c)}</option>`).join('');
+}
+function setupFilters(){
+  if(company.canais.length>1) seg('Canal',company.canais,canal,(v)=>{canal=v;setupFilters();renderAll();},document.getElementById('canalFilter'));
+  if(company.turnos.length>1) seg('Turno',company.turnos,turno,(v)=>{turno=v;setupFilters();renderAll();},document.getElementById('turnoFilter'));
+}
+
+function renderKPIs(rs,os){
+  const v=rs.reduce((s,r)=>s+r[6],0), q=rs.reduce((s,r)=>s+r[5],0);
+  const prs=recsPrev(), pos=ordsPrev();
+  const pv=prs?prs.reduce((s,r)=>s+r[6],0):null, pq=prs?prs.reduce((s,r)=>s+r[5],0):null, pdias=prs?new Set(prs.map(r=>r[0])).size:null;
+  const dias=new Set(rs.map(r=>r[0])).size, prods=new Set(rs.map(r=>r[3])).size;
+  let k=`<div class="kpi"><div class="label">Unidades vendidas</div><div class="value">${brl(v)}</div><div class="sub">${dias} dia(s) com movimento</div>${deltaHtml(v,pv)}</div>
+  <div class="kpi"><div class="label">Média de unidades por dia</div><div class="value">${brl(dias?v/dias:0)}</div><div class="sub">no período selecionado</div>${deltaHtml(dias?v/dias:0,pdias?pv/pdias:(prs?0:null))}</div>
+  <div class="kpi"><div class="label">Produtos distintos vendidos</div><div class="value">${num(prods)}</div><div class="sub">kg e litros somados às unidades</div>${deltaHtml(q,pq)}</div>`;
+  if(company.hasOrders){
+    const n=os.length, rv=os.reduce((s,o)=>s+o[2],0);
+    k+=`<div class="kpi"><div class="label">Atendimentos</div><div class="value">${num(n)}</div><div class="sub">vendas registradas</div>${deltaHtml(n,pos?pos.length:null)}</div>
+    <div class="kpi"><div class="label">Produtos por atendimento</div><div class="value">${num1(n?os.reduce((s,o)=>s+o[3],0)/n:0)}</div><div class="sub">linhas de produto por venda</div></div>`;
+  }
+  document.getElementById('kpiGrid').innerHTML=k;
+}
+function barH(k,id,labels,data,color){
+  mk(k,id,{type:'bar',data:{labels,datasets:[{data,backgroundColor:color,borderRadius:4,maxBarThickness:22}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:(c)=>brl(c.parsed.x)}}},scales:{x:{ticks:{callback:(v)=>v.toLocaleString('pt-BR')}},y:{grid:{display:false},ticks:{font:{size:11}}}}}});
+}
+function renderWeekdayCat(rs){
+  const w={};DOW_ORDER.forEach(d=>w[d]=0);rs.forEach(r=>w[dowOf(r[0])]+=r[6]);
+  mk('wd','chartWeekday',{type:'bar',data:{labels:DOW_ORDER,datasets:[{data:DOW_ORDER.map(d=>Math.round(w[d]*100)/100),backgroundColor:'#2a78d6',borderRadius:4,maxBarThickness:34}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:(c)=>brl(c.parsed.y)}}},scales:{y:{ticks:{callback:(v)=>v.toLocaleString('pt-BR')}},x:{grid:{display:false}}}}});
+  document.getElementById('catTitle').textContent=company.id==='cd'?'Quantidade por classe':'Quantidade por categoria';
+  const c=Object.entries(agg(rs,catName)).sort((a,b)=>b[1].v-a[1].v);
+  const ct=c.reduce((s,x)=>s+x[1].v,0);
+  document.getElementById('catBox').style.height=Math.max(220,c.length*28+30)+'px';
+  barH('cat','chartCategory',c.map(x=>x[0]),c.map(x=>Math.round(x[1].v)),'#1baf7a');
+  document.getElementById('catBody').innerHTML=c.length?c.map(([k,x])=>`<tr><td>${esc(k)}</td><td class="num">${num(x.q)}</td><td class="num">${pct(ct?x.v/ct*100:0)}</td></tr>`).join(''):'<tr><td colspan="4" class="empty">Sem vendas para este filtro.</td></tr>';
+  const cc=document.getElementById('clsCard');
+  if(company.classes){
+    cc.style.display='';
+    const cm=agg(rs,(r)=>company.classes[company.catClass[r[4]]]);
+    const a=Object.entries(cm).sort((x,y)=>y[1].v-x[1].v);
+    const tt=a.reduce((s,x)=>s+x[1].v,0);
+    barH('cls','chartClass',a.map(x=>x[0]),a.map(x=>Math.round(x[1].v)),'#d97a1f');
+    document.getElementById('clsBody').innerHTML=a.map(([k,x])=>`<tr><td>${esc(k)}</td><td class="num">${num(x.q)}</td><td class="num">${pct(tt?x.v/tt*100:0)}</td></tr>`).join('');
+  } else cc.style.display='none';
+}
+function renderSeg(rs){
+  const useCanal=company.canais.length>1, useTurno=company.turnos.length>1;
+  const card=document.getElementById('segCard');
+  if(!useCanal&&!useTurno){card.style.display='none';return;}
+  card.style.display='';
+  const keyFn=useCanal&&useTurno?(r)=>company.canais[r[1]]+' · '+company.turnos[r[2]]:useCanal?(r)=>company.canais[r[1]]:(r)=>company.turnos[r[2]];
+  document.getElementById('segTitle').textContent='Quantidade por '+(useCanal&&useTurno?'canal e turno':useCanal?'canal':'turno');
+  const a=Object.entries(agg(rs,keyFn)).sort((x,y)=>y[1].v-x[1].v);
+  const tot=a.reduce((s,x)=>s+x[1].v,0);
+  barH('seg','chartSeg',a.map(x=>x[0]),a.map(x=>Math.round(x[1].v)),'#4a3aa7');
+  document.getElementById('segHead').innerHTML='<tr><th>Segmento</th><th class="num">Qtde</th><th class="num">% do total</th></tr>';
+  document.getElementById('segBody').innerHTML=a.map(([k,x])=>`<tr><td>${esc(k)}</td><td class="num">${num(x.q)}</td><td class="num">${pct(tot?x.v/tot*100:0)}</td></tr>`).join('');
+}
+function renderRank(rs){
+  const cat=document.getElementById('rankCategory').value, q=document.getElementById('rankSearch').value.trim().toLowerCase(), sort=document.getElementById('rankSort').value;
+  let f=rs.filter(r=>(cat===''||r[4]===parseInt(cat)));
+  const m={};f.forEach(r=>{const p=r[3];(m[p]||(m[p]={p,c:r[4],q:0,v:0}));m[p].q+=r[5];m[p].v+=r[6];});
+  let a=Object.values(m).filter(x=>!q||company.products[x.p].toLowerCase().includes(q));
+  const tot=a.reduce((s,x)=>s+x.v,0);
+  const prs=recsPrev();const pm={};if(prs)prs.forEach(r=>{pm[r[3]]=(pm[r[3]]||0)+r[6];});
+  a.sort((x,y)=>sort==='qtde'?y.q-x.q:y.v-x.v);
+  document.getElementById('rankBody').innerHTML=a.length?a.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(company.products[x.p])}</td><td>${esc(company.categories[x.c])}</td><td class="num">${num1(x.q)}</td><td class="num">${pct(tot?x.v/tot*100:0)}</td><td class="num">${prs?varCell(x.v,pm[x.p]||0):'—'}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">Sem vendas para este filtro.</td></tr>';
+}
+function renderDaily(rs,os){
+  const m=agg(rs,(r)=>r[0]);const days=Object.keys(m).map(Number).sort((a,b)=>a-b);
+  const om={};os.forEach(o=>{(om[o[0]]||(om[o[0]]={n:0,v:0}));om[o[0]].n++;om[o[0]].v+=o[2];});
+  mk('daily','chartDaily',{type:'bar',data:{labels:days.map(d=>dayLabel(d)+' '+dowOf(d)),datasets:[{data:days.map(d=>Math.round(m[d].v)),backgroundColor:'#2a78d6',borderRadius:4,maxBarThickness:40}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:(c)=>brl(c.parsed.y)}}},scales:{y:{ticks:{callback:(v)=>v.toLocaleString('pt-BR')}},x:{grid:{display:false}}}}});
+  const h=company.hasOrders;
+  document.getElementById('dayHead').innerHTML='<tr><th>Dia</th><th class="num">Qtde</th>'+(h?'<th class="num">Atendimentos</th>':'')+'<th class="num">Var. vs dia anterior</th></tr>';
+  document.getElementById('dayBody').innerHTML=days.map((d,i)=>{const prev=i?m[days[i-1]].v:null;const o=om[d]||{n:0,v:0};
+    return `<tr><td>${dayLabel(d)} ${dowOf(d)}</td><td class="num">${num(m[d].q)}</td>`+(h?`<td class="num">${num(o.n)}</td>`:'')+`<td class="num">${prev?pct((m[d].v-prev)/prev*100):'—'}</td></tr>`;}).join('');
+}
+
+/* Curva */
+const MESES=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+let curvaGran=null;
+function gran(){return curvaGran||((to-from+1)>45?'sem':'dia');}
+function bucketOf(d,g){if(g==='dia')return d;const dt=dayDate(d);if(g==='mes')return dt.getUTCFullYear()*12+dt.getUTCMonth();return d-((dt.getUTCDay()+6)%7);}
+function bucketLabel(b,g){if(g==='dia')return dayLabel(b)+' '+dowOf(b);if(g==='mes')return MESES[b%12]+'/'+String(Math.floor(b/12)).slice(2);return 'sem '+dayLabel(b);}
+let curvaMode='prod', curvaMetric='qtde', curvaSel=null;
+function curvaItems(rs){
+  const keyFn=curvaMode==='prod'?(r)=>r[3]:(r)=>r[4];
+  const names=curvaMode==='prod'?company.products:company.categories;
+  const totals=agg(rs,keyFn);
+  return {names,totals,keyFn};
+}
+function renderCurva(rs){
+  const {names,totals,keyFn}=curvaItems(rs);
+  const ranked=Object.keys(totals).map(Number).sort((a,b)=>totals[b].v-totals[a].v);
+  if(curvaSel===null) curvaSel=ranked.slice(0,5);
+  curvaSel=curvaSel.filter(i=>totals[i]);
+  document.getElementById('curvaChips').innerHTML=curvaSel.map((i,k)=>`<span class="chip" style="background:${COLORS[k%COLORS.length]}">${esc(names[i])}<button data-i="${i}" aria-label="Remover">×</button></span>`).join('')||'<span class="hint">Nenhum item selecionado.</span>';
+  const q=document.getElementById('curvaSearch').value.trim().toLowerCase();
+  const cand=ranked.filter(i=>!curvaSel.includes(i)&&(!q||names[i].toLowerCase().includes(q))).slice(0,q?12:8);
+  document.getElementById('curvaSugg').innerHTML=cand.map(i=>`<button data-i="${i}">+ ${esc(names[i])}</button>`).join('');
+  const g=gran();document.querySelectorAll('#curvaGran button').forEach(x=>x.classList.toggle('active',x.dataset.g===g));
+  const bks=[];const bi={};for(let d=from;d<=to;d++){const k=bucketOf(d,g);if(!(k in bi)){bi[k]=bks.length;bks.push(k);}}
+  const days=bks;
+  const series={};curvaSel.forEach(i=>series[i]=bks.map(()=>0));
+  rs.forEach(r=>{const i=keyFn(r);if(series[i])series[i][bi[bucketOf(r[0],g)]]+=(curvaMetric==='receita'?r[6]:r[5]);});
+  mk('curva','chartCurva',{type:'line',data:{labels:days.map(d=>bucketLabel(d,g)),datasets:curvaSel.map((i,k)=>({label:names[i],data:series[i].map(x=>Math.round(x*100)/100),borderColor:COLORS[k%COLORS.length],backgroundColor:COLORS[k%COLORS.length],tension:.25,borderWidth:2,pointRadius:days.length>31?0:3}))},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:(c)=>c.dataset.label+': '+(curvaMetric==='receita'?brl2(c.parsed.y):num1(c.parsed.y))}}},scales:{y:{ticks:{callback:(v)=>v}},x:{grid:{display:false},ticks:{maxTicksLimit:16}}}}});
+}
+
+/* Mensal */
+const HAS_VALUE=false, METRIC_NAME='Receita';
+function renderMensal(){
+  const btn=document.getElementById('tabMensalBtn');
+  const all=DATA.records[company.id].filter(r=>(canal<0||r[1]===canal)&&(turno<0||r[2]===turno));
+  const mk0=(d)=>{const dt=dayDate(d);return dt.getUTCFullYear()*12+dt.getUTCMonth();};
+  const months={};all.forEach(r=>{const k=mk0(r[0]);const m=months[k]||(months[k]={v:0,q:0,days:new Set()});m.v+=r[6];m.q+=r[5];m.days.add(r[0]);});
+  const keys=Object.keys(months).map(Number).sort((a,b)=>a-b);
+  const show=(()=>{let mn=1e9,mx=-1e9;DATA.records[company.id].forEach(r=>{const k=mk0(r[0]);if(k<mn)mn=k;if(k>mx)mx=k;});return mx>mn;})();
+  btn.hidden=!show;
+  if(!show){if(tab==='mensal'){tab='geral';document.querySelectorAll('.tabbtn').forEach(x=>x.classList.toggle('active',x.dataset.tab==='geral'));document.querySelectorAll('.tabpanel').forEach(p=>p.classList.toggle('active',p.id==='tab-geral'));}return;}
+  const lastDay=(k)=>new Date(Date.UTC(Math.floor(k/12),k%12+1,0)).getUTCDate();
+  const firstK=mk0(dayMin),lastK=mk0(dayMax);
+  const parcial=(k)=>(k===firstK&&dayDate(dayMin).getUTCDate()>1)||(k===lastK&&dayDate(dayMax).getUTCDate()<lastDay(k));
+  const lab=(k)=>MESES[k%12]+'/'+String(Math.floor(k/12)).slice(2)+(parcial(k)?'*':'');
+  document.getElementById('mensalHint').textContent='Histórico completo da empresa (os filtros de canal e turno valem; o período acima não). * mês parcial: a comparação usa a média por dia com venda.';
+  document.getElementById('mTitleV').textContent=HAS_VALUE?'Quantidade por mês':'Itens vendidos por mês';
+  document.getElementById('mCardQ').style.display=HAS_VALUE?'':'none';
+  const labels=keys.map(lab);
+  mk('mv','chartMonthV',{type:'bar',data:{labels,datasets:[{data:keys.map(k=>Math.round((HAS_VALUE?months[k].v:months[k].q)*100)/100),backgroundColor:'#2a78d6',borderRadius:4,maxBarThickness:46}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:(c)=>HAS_VALUE?brl(c.parsed.y):num(c.parsed.y)+' itens'}}},scales:{y:{ticks:{callback:(v)=>HAS_VALUE?brl(v):num(v)}},x:{grid:{display:false}}}}});
+  if(HAS_VALUE)mk('mq','chartMonthQ',{type:'bar',data:{labels,datasets:[{data:keys.map(k=>Math.round(months[k].q)),backgroundColor:'#eda100',borderRadius:4,maxBarThickness:46}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:(c)=>num(c.parsed.y)+' itens'}}},scales:{y:{ticks:{callback:(v)=>num(v)}},x:{grid:{display:false}}}}});
+  document.getElementById('monthHead').innerHTML='<tr><th>Mês</th>'+(HAS_VALUE?'<th class="num">Receita</th>':'')+'<th class="num">Qtde</th><th class="num">Dias com venda</th><th class="num">Média/dia ('+(HAS_VALUE?'receita':'qtde')+')</th><th class="num">Var. média/dia vs mês anterior</th></tr>';
+  document.getElementById('monthBody').innerHTML=keys.map((k,i)=>{const m=months[k],n=m.days.size,avg=(HAS_VALUE?m.v:m.q)/(n||1);const pm=i?months[keys[i-1]]:null,pa=pm?(HAS_VALUE?pm.v:pm.q)/(pm.days.size||1):null;
+    return `<tr><td>${lab(k)}</td>${HAS_VALUE?`<td class="num">${brl(m.v)}</td>`:''}<td class="num">${num(m.q)}</td><td class="num">${n}</td><td class="num">${HAS_VALUE?brl(avg):num(avg)}</td><td class="num">${pm?varCell(avg,pa):'—'}</td></tr>`;}).join('');
+}
+
+/* Insights */
+function table(headers,rows){return `<table><thead><tr>${headers.map((h,i)=>`<th${i?' class="num"':''}>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td${i?' class="num"':''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;}
+const VAR_LABEL='Receita', VAR_FMT=(v)=>brl(v);
+function varCard(rs){
+  const prs=recsPrev();if(!prs||!prs.length)return null;
+  const cur=agg(rs,prodName),prv=agg(prs,prodName);
+  const tc=Object.values(cur).reduce((s,x)=>s+x.v,0),tp=Object.values(prv).reduce((s,x)=>s+x.v,0);
+  const all=Object.keys(cur).map(k=>({k,c:cur[k].v,p:(prv[k]||{v:0}).v})).concat(Object.keys(prv).filter(k=>!cur[k]).map(k=>({k,c:0,p:prv[k].v})));
+  const ch=all.map(x=>({...x,d:x.c-x.p,pc:x.p>0?(x.c/x.p-1)*100:null})).filter(x=>Math.abs(x.d)>0.0001);
+  const up=[...ch].sort((a,b)=>b.d-a.d).filter(x=>x.d>0), dn=[...ch].sort((a,b)=>a.d-b.d).filter(x=>x.d<0);
+  const tp2=PCT(tc,tp);const sg=(v)=>(v>0?'+':'')+v.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
+  const fmtRow=(x)=>[esc(x.k),VAR_FMT(x.p),VAR_FMT(x.c),(x.d>0?'+':'')+VAR_FMT(x.d).replace('R$ ','R$ '),x.pc===null?'novo':sg(x.pc)];
+  const text=(up[0]?`Maior alta: ${up[0].k} (${(up[0].d>0?'+':'')+VAR_FMT(up[0].d)}). `:'')+(dn[0]?`Maior queda: ${dn[0].k} (${VAR_FMT(dn[0].d)}).`:'');
+  return {tone:(tp2!==null&&tp2<0)?'warning':'positive',icon:'📈',title:'Variação vs período anterior',stat:tp2===null?'sem base de comparação':sg(tp2)+' no total',
+    text:text+' '+prevLabel()+'.',
+    det:'<p class="hint" style="margin:8px 0">Maiores altas</p>'+table(['Produto','Anterior','Atual','Diferença','Var.'],up.slice(0,8).map(fmtRow))+'<p class="hint" style="margin:12px 0 8px">Maiores quedas</p>'+table(['Produto','Anterior','Atual','Diferença','Var.'],dn.slice(0,8).map(fmtRow))};
+}
+function renderInsights(rs,os){
+  const out=[];
+  if(!rs.length){document.getElementById('insightsGrid').innerHTML='<div class="empty">Sem vendas para este filtro.</div>';return;}
+  const tot=rs.reduce((s,r)=>s+r[5],0);
+  const cats=Object.entries(agg(rs,catName)).sort((a,b)=>b[1].q-a[1].q);
+  out.push({tone:'positive',icon:'🏆',title:`${cats[0][0]} é a categoria mais vendida`,stat:pct(cats[0][1].q/tot*100)+' das unidades',
+    text:`${cats[0][0]} somou ${num1(cats[0][1].q)} unidades.`+(cats[1]?` Em seguida vêm ${cats[1][0]} (${pct(cats[1][1].q/tot*100)})`+(cats[2]?` e ${cats[2][0]} (${pct(cats[2][1].q/tot*100)}).`:'.'):''),
+    det:table(['Categoria','Qtde','% do total'],cats.map(([k,x])=>[esc(k),num1(x.q),pct(x.q/tot*100)]))});
+  const pm=Object.entries(agg(rs,prodName)).map(([k,x])=>({k,...x}));
+  const vc=varCard(rs);if(vc)out.push(vc);
+  const byQ=[...pm].sort((a,b)=>b.q-a.q);
+  out.push({tone:'positive',icon:'🍽️',title:`${byQ[0].k} é o produto mais vendido`,stat:num1(byQ[0].q)+' unidades',
+    text:`Em seguida: ${byQ.slice(1,3).map(x=>x.k+' ('+num1(x.q)+')').join(' e ')}.`,
+    det:table(['Produto','Qtde','% do total'],byQ.slice(0,10).map(x=>[esc(x.k),num1(x.q),pct(x.q/tot*100)]))});
+  let acc=0,n80=0;for(const x of byQ){acc+=x.q;n80++;if(acc>=tot*0.8)break;}
+  const top10=byQ.slice(0,10).reduce((s,x)=>s+x.q,0);
+  out.push({tone:'neutral',icon:'📊',title:'Concentração do cardápio',stat:`${n80} de ${pm.length} produtos = 80% das unidades`,
+    text:`Os 10 produtos mais vendidos respondem por ${pct(top10/tot*100)} das unidades. Quanto menor o número de produtos para chegar a 80%, mais concentrada é a venda.`,
+    det:table(['Faixa','Produtos','Qtde','% do total'],[['Top 10',Math.min(10,pm.length),num1(top10),pct(top10/tot*100)],['Demais',Math.max(0,pm.length-10),num1(tot-top10),pct((tot-top10)/tot*100)]])});
+  const dm=Object.entries(agg(rs,(r)=>r[0])).map(([d,x])=>({d:+d,...x})).sort((a,b)=>a.d-b.d);
+  if(dm.length>1){const best=[...dm].sort((a,b)=>b.q-a.q)[0],worst=[...dm].sort((a,b)=>a.q-b.q)[0];
+    out.push({tone:'neutral',icon:'📅',title:`Dia de maior venda: ${dayLabel(best.d)} (${dowOf(best.d)})`,stat:num(best.q)+' unidades',
+      text:`Dia mais fraco: ${dayLabel(worst.d)} (${dowOf(worst.d)}) com ${num(worst.q)} unidades, ${pct(worst.q/best.q*100)} do melhor dia.`,
+      det:table(['Dia','Qtde'],dm.map(x=>[dayLabel(x.d)+' '+dowOf(x.d),num1(x.q)]))});}
+  const useC=company.canais.length>1,useT=company.turnos.length>1;
+  if(useC||useT){const kf=useC&&useT?(r)=>company.canais[r[1]]+' · '+company.turnos[r[2]]:useC?(r)=>company.canais[r[1]]:(r)=>company.turnos[r[2]];
+    const sg=Object.entries(agg(rs,kf)).sort((a,b)=>b[1].q-a[1].q);
+    out.push({tone:'neutral',icon:'🧭',title:`${sg[0][0]} concentra a maior parte das vendas`,stat:pct(sg[0][1].q/tot*100)+' das unidades',
+      text:'Participação de cada '+(useC&&useT?'canal e turno':useC?'canal':'turno')+' nas unidades do período.',
+      det:table(['Segmento','Qtde','% do total'],sg.map(([k,x])=>[esc(k),num1(x.q),pct(x.q/tot*100)]))});}
+  if(company.hasOrders&&os.length){
+    const n=os.length,ln=os.reduce((s,o)=>s+o[3],0);
+    const g={};os.forEach(o=>{const k=company.canais[o[1]];(g[k]||(g[k]={n:0,l:0}));g[k].n++;g[k].l+=o[3];});
+    out.push({tone:'positive',icon:'🧾',title:'Atendimentos no período',stat:num(n)+' atendimentos',
+      text:`Média de ${num1(ln/n)} linhas de produto por atendimento.`,
+      det:table(['Canal','Atendimentos','Linhas por atendimento'],Object.entries(g).sort((a,b)=>b[1].n-a[1].n).map(([k,x])=>[esc(k),num(x.n),num1(x.l/x.n)]))});}
+  const tail=pm.filter(x=>x.q<3).sort((a,b)=>a.q-b.q);
+  if(tail.length) out.push({tone:'warning',icon:'🔍',title:'Itens que venderam pouco no período',stat:`${tail.length} produto(s) com menos de 3 unidades`,
+    text:`De ${pm.length} produtos vendidos, ${tail.length} tiveram menos de 3 unidades. São candidatos a revisão de cardápio ou de cadastro.`,
+    det:table(['Produto','Qtde'],tail.map(x=>[esc(x.k),num1(x.q)]))});
+  document.getElementById('insightsGrid').innerHTML=out.map((i,ix)=>`<div class="insight-card ${i.tone}"><h4>${i.icon} ${esc(i.title)}</h4><div class="stat">${esc(i.stat)}</div><p>${esc(i.text)}</p><button type="button" class="insight-toggle" data-i="${ix}">Ver detalhes ▾</button><div class="insight-details" id="idet-${ix}" hidden>${i.det}</div></div>`).join('');
+}
+
+function renderAll(){
+  const rs=recs(),os=ords();
+  document.getElementById('subtitle').textContent=company.name+' · '+dayLabel(from)+' a '+dayLabel(to)+'/'+dayDate(to).getUTCFullYear();
+  document.getElementById('footer').textContent='Dados de vendas de produtos · '+company.name+' · '+iso(from).split('-').reverse().join('/')+' a '+iso(to).split('-').reverse().join('/');
+  renderKPIs(rs,os);renderWeekdayCat(rs);renderSeg(rs);renderRank(rs);renderDaily(rs,os);renderMensal();renderCurva(rs);renderInsights(rs,os);
+}
+
+/* eventos */
+document.getElementById('companyFilter').addEventListener('click',(e)=>{const b=e.target.closest('button');if(!b)return;company=DATA.companies.find(c=>c.id===b.dataset.id);canal=-1;turno=-1;curvaSel=null;setRange(false);if(DATA.companies.length===1){document.querySelector('.companies').hidden=true;document.querySelector('header.top h1').textContent=DATA.companies[0].name+' — Vendas de produtos';}
+setupCompany();syncDates();renderAll();
+try{window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',renderAll);}catch(e){}
+new MutationObserver(renderAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});});
+document.getElementById('tabs').addEventListener('click',(e)=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.tab;document.querySelectorAll('.tabbtn').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tabpanel').forEach(p=>p.classList.toggle('active',p.id==='tab-'+tab));Object.values(charts).forEach(c=>c.resize());});
+const fi=document.getElementById('dateFrom'),ti=document.getElementById('dateTo');
+function syncDates(){fi.min=ti.min=iso(dayMin);fi.max=ti.max=iso(dayMax);fi.value=iso(from);ti.value=iso(to);}
+fi.addEventListener('change',()=>{if(fi.value){from=Math.min(isoToDay(fi.value),to);curvaSel=null;syncDates();renderAll();}});
+ti.addEventListener('change',()=>{if(ti.value){to=Math.max(isoToDay(ti.value),from);curvaSel=null;syncDates();renderAll();}});
+document.getElementById('resetDates').addEventListener('click',()=>{from=dayMin;to=dayMax;curvaSel=null;syncDates();renderAll();});
+['rankCategory','rankSort'].forEach(id=>document.getElementById(id).addEventListener('change',()=>renderRank(recs())));
+document.getElementById('rankSearch').addEventListener('input',()=>renderRank(recs()));
+document.getElementById('curvaMode').addEventListener('click',(e)=>{const b=e.target.closest('button');if(!b)return;curvaMode=b.dataset.m;curvaSel=null;document.querySelectorAll('#curvaMode button').forEach(x=>x.classList.toggle('active',x===b));renderCurva(recs());});
+document.getElementById('curvaMetric').addEventListener('click',(e)=>{const b=e.target.closest('button');if(!b)return;curvaMetric=b.dataset.k;document.querySelectorAll('#curvaMetric button').forEach(x=>x.classList.toggle('active',x===b));renderCurva(recs());});
+document.getElementById('curvaGran').addEventListener('click',(e)=>{const b=e.target.closest('button');if(!b)return;curvaGran=b.dataset.g;renderCurva(recs());});
+document.getElementById('curvaSearch').addEventListener('input',()=>renderCurva(recs()));
+document.getElementById('curvaReset').addEventListener('click',()=>{curvaSel=null;document.getElementById('curvaSearch').value='';renderCurva(recs());});
+document.getElementById('curvaChips').addEventListener('click',(e)=>{const b=e.target.closest('button');if(!b)return;curvaSel=curvaSel.filter(i=>i!==+b.dataset.i);renderCurva(recs());});
+document.getElementById('curvaSugg').addEventListener('click',(e)=>{const b=e.target.closest('button');if(!b)return;curvaSel.push(+b.dataset.i);renderCurva(recs());});
+document.getElementById('insightsGrid').addEventListener('click',(e)=>{const b=e.target.closest('.insight-toggle');if(!b)return;const p=document.getElementById('idet-'+b.dataset.i);const h=p.hasAttribute('hidden');if(h){p.removeAttribute('hidden');b.textContent='Ocultar detalhes ▴';}else{p.setAttribute('hidden','');b.textContent='Ver detalhes ▾';}});
+if(DATA.companies.length===1){document.querySelector('.companies').hidden=true;document.querySelector('header.top h1').textContent=DATA.companies[0].name+' — Vendas de produtos';}
+setupCompany();syncDates();renderAll();
+try{window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',renderAll);}catch(e){}
+new MutationObserver(renderAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+</script>
+
+</body>
+</html>
