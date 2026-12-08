@@ -85,6 +85,7 @@ footer{margin-top:26px;font-size:12px;color:var(--text2)}
     <button class="tabbtn active" data-tab="geral">Visão geral</button>
     <button class="tabbtn" data-tab="dia">Dia a dia</button>
     <button class="tabbtn" data-tab="mensal" id="tabMensalBtn" hidden>Mensal</button>
+    <button class="tabbtn" data-tab="ano" id="tabAnoBtn" hidden>Ano a ano</button>
     <button class="tabbtn" data-tab="curva">Curva de produtos</button>
     <button class="tabbtn" data-tab="insights">Insights</button>
   </div>
@@ -121,6 +122,23 @@ footer{margin-top:26px;font-size:12px;color:var(--text2)}
       <div class="card"><h3 id="mTitleV">Quantidade por mês</h3><div class="chartbox"><canvas id="chartMonthV"></canvas></div></div>
       <div class="card" id="mCardQ"><h3>Itens vendidos por mês</h3><div class="chartbox"><canvas id="chartMonthQ"></canvas></div></div>
       <div class="card full"><h3>Resumo mensal</h3><div class="table-scroll"><table><thead id="monthHead"></thead><tbody id="monthBody"></tbody></table></div></div>
+    </div>
+  </div>
+
+  <div class="tabpanel" id="tab-ano">
+    <p class="hint" style="margin:0 0 12px" id="anoHint"></p>
+    <div class="controls">
+      <span>Comparar</span><select id="anoB"></select><span>com</span><select id="anoA"></select>
+      <div class="segmented" id="anoMode"><button data-m="ytd" class="active">Mesmo período</button><button data-m="full">Ano completo</button></div>
+      <div class="segmented" id="anoMetric"><button data-k="v" class="active">Receita</button><button data-k="q">Quantidade</button></div>
+    </div>
+    <div class="grid" id="anoKpis"></div>
+    <div class="grid">
+      <div class="card full"><h3 id="anoChartTitle">Quantidade por mês</h3><div class="chartbox"><canvas id="chartAno"></canvas></div></div>
+      <div class="card full"><h3>Detalhamento</h3>
+        <div class="controls"><div class="segmented" id="anoDim"></div><input type="search" id="anoSearch" placeholder="Buscar produto" style="display:none"></div>
+        <div class="table-scroll" style="max-height:520px"><table><thead id="anoHead"></thead><tbody id="anoBody"></tbody></table></div>
+        <p class="hint" id="anoNote"></p></div>
     </div>
   </div>
 
@@ -209,7 +227,7 @@ function setupCompany(){
   const notes=[];
   notes.push(company.hasOrders?'Esta empresa traz número da venda, então o painel mostra o número de atendimentos.':'Esta empresa exporta o relatório em formato resumido (sem número da venda): não há contagem de atendimentos.');
   if(company.id==='serra') notes.push('Canais: Tap House (origem Balcony), Chopeira em Casa e Atacado (vendas sem origem informada, separadas conforme orientação).');
-  if(dayMax-dayMin>45) notes.push('Histórico de abril em diante, vindo do relatório anual (mesmos dados da versão semanal onde se sobrepõem).');
+  if(dayMax-dayMin>45) notes.push(company.id==='casa'?'Histórico de janeiro/2025 em diante (dashboards anuais de 2025 e jan–out/2026, planilha de 01 a 15/11 e relatórios semanais). A aba Ano a ano compara 2025 e 2026.':'Histórico de abril em diante, vindo do relatório anual (mesmos dados da versão semanal onde se sobrepõem).');
   if(company.id==='casa') notes.push('Vendas sem origem informada foram incorporadas ao canal "Atendimento". Classes agrupam categorias (Produção, Restaurante, Bebidas restaurante, Loja, Cafés, Rotisseria, Vinhos); categorias fora dessa lista ficam em "Outros".');
   document.getElementById('companyHint').textContent=notes.join(' ');
   const rc=document.getElementById('rankCategory');
@@ -346,6 +364,71 @@ function renderMensal(){
     return `<tr><td>${lab(k)}</td>${HAS_VALUE?`<td class="num">${brl(m.v)}</td>`:''}<td class="num">${num(m.q)}</td><td class="num">${n}</td><td class="num">${HAS_VALUE?brl(avg):num(avg)}</td><td class="num">${pm?varCell(avg,pa):'—'}</td></tr>`;}).join('');
 }
 
+/* Ano a ano */
+let anoA=null,anoB=null,anoMode='ytd',anoMetric='v',anoDim='classe',anoQ='';
+function renderAno(){
+  const btn=document.getElementById('tabAnoBtn');
+  const yOf=(d)=>dayDate(d).getUTCFullYear();
+  const years=[...new Set(DATA.records[company.id].map(r=>yOf(r[0])))].sort();
+  btn.hidden=years.length<2;
+  if(years.length<2){if(tab==='ano'){tab='geral';document.querySelectorAll('.tabbtn').forEach(x=>x.classList.toggle('active',x.dataset.tab==='geral'));document.querySelectorAll('.tabpanel').forEach(p=>p.classList.toggle('active',p.id==='tab-geral'));}return;}
+  if(!years.includes(anoB))anoB=years[years.length-1];
+  if(!years.includes(anoA)||anoA===anoB)anoA=years[years.indexOf(anoB)-1]??years.find(y=>y!==anoB);
+  const sel=(id,v)=>{const e=document.getElementById(id);e.innerHTML=years.map(y=>`<option ${y===v?'selected':''}>${y}</option>`).join('');};
+  sel('anoA',anoA);sel('anoB',anoB);
+  document.getElementById('anoA').onchange=(e)=>{anoA=+e.target.value;renderAno();};
+  document.getElementById('anoB').onchange=(e)=>{anoB=+e.target.value;renderAno();};
+  const act=(id,attr,v)=>document.querySelectorAll('#'+id+' button').forEach(b=>b.classList.toggle('active',b.dataset[attr]===v));
+  document.getElementById('anoMode').onclick=(e)=>{const b=e.target.closest('button');if(!b)return;anoMode=b.dataset.m;renderAno();};
+  document.getElementById('anoMetric').onclick=(e)=>{const b=e.target.closest('button');if(!b)return;anoMetric=b.dataset.k;renderAno();};
+  act('anoMode','m',anoMode);act('anoMetric','k',anoMetric);
+  document.getElementById('anoMetric').style.display=HAS_VALUE?'':'none';
+  const M=HAS_VALUE?anoMetric:'q', mi=M==='v'?6:5, mfmt=(x)=>M==='v'?brl(x):num(x), mname=M==='v'?'Receita':'Quantidade';
+  // janela de comparação: mesmo período = de 1/jan até o último dia com dados de anoB (mesmo mês/dia nos dois anos)
+  const last=dayDate(dayMax);const lastY=last.getUTCFullYear();
+  const md=(anoB===lastY||anoA===lastY)?String(last.getUTCMonth()+1).padStart(2,'0')+'-'+String(last.getUTCDate()).padStart(2,'0'):'12-31';
+  const win=(y)=>anoMode==='ytd'?[isoToDay(y+'-01-01'),isoToDay(y+'-'+md)]:[isoToDay(y+'-01-01'),isoToDay(y+'-12-31')];
+  const [a0,a1]=win(anoA),[b0,b1]=win(anoB);
+  const lab=(y,w)=>dayLabel(w[0])+' a '+dayLabel(w[1])+'/'+y;
+  document.getElementById('anoHint').textContent=anoMode==='ytd'?`Mesmo período nos dois anos: ${lab(anoA,[a0,a1])} × ${lab(anoB,[b0,b1])}. Os filtros de canal acima valem; o período não.`:`Ano completo: ${anoA} × ${anoB}${anoB===lastY?' (o ano mais recente está em andamento, vai até '+dayLabel(dayMax)+')':''}. Os filtros de canal acima valem; o período não.`;
+  const all=DATA.records[company.id].filter(r=>canal<0||r[1]===canal);
+  const rA=all.filter(r=>r[0]>=a0&&r[0]<=a1),rB=all.filter(r=>r[0]>=b0&&r[0]<=b1);
+  const oAll=(DATA.orders[company.id]||[]).filter(o=>canal<0||o[1]===canal);
+  const oA=oAll.filter(o=>o[0]>=a0&&o[0]<=a1),oB=oAll.filter(o=>o[0]>=b0&&o[0]<=b1);
+  const sum=(rs,i)=>rs.reduce((s,r)=>s+r[i],0);
+  const kp=(l,a,b,f,sub)=>`<div class="kpi"><div class="label">${l}</div><div class="value">${f(b)}</div><div class="sub">${anoA}: ${f(a)}${sub||''}</div>${deltaYear(b,a)}</div>`;
+  let k='';
+  if(HAS_VALUE)k+=kp('Receita de produtos',sum(rA,6),sum(rB,6),brl);
+  k+=kp('Unidades vendidas',sum(rA,5),sum(rB,5),num);
+  if(company.hasOrders){k+=kp('Atendimentos',oA.length,oB.length,num);if(HAS_VALUE){const ta=oA.length?sum(oA,2)/oA.length:0,tb=oB.length?sum(oB,2)/oB.length:0;k+=kp('Ticket médio',ta,tb,brl2);}}
+  document.getElementById('anoKpis').innerHTML=k;
+  document.getElementById('anoKpis').querySelectorAll('.kpi').forEach(e=>e.style.gridColumn='span 3');
+  // gráfico mensal
+  const mm=(rs,y)=>{const a=Array(12).fill(0);rs.forEach(r=>{a[dayDate(r[0]).getUTCMonth()]+=r[mi];});return a.map(x=>Math.round(x*100)/100);};
+  const mA=mm(rA),mB=mm(rB);
+  const mo=[...Array(12).keys()].filter(i=>mA[i]||mB[i]);
+  document.getElementById('anoChartTitle').textContent=mname+' por mês — '+anoA+' × '+anoB;
+  mk('ano','chartAno',{type:'bar',data:{labels:mo.map(i=>MESES[i]),datasets:[{label:String(anoA),data:mo.map(i=>mA[i]),backgroundColor:'#b9b7ac',borderRadius:4,maxBarThickness:30},{label:String(anoB),data:mo.map(i=>mB[i]),backgroundColor:'#2a78d6',borderRadius:4,maxBarThickness:30}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:(c)=>c.dataset.label+': '+mfmt(c.parsed.y)}}},scales:{y:{ticks:{callback:(v)=>M==='v'?(v>=1000?'R$ '+(v/1000).toLocaleString('pt-BR')+'k':'R$ '+v):num(v)}},x:{grid:{display:false}}}}});
+  // tabela
+  const dims=[];if(company.classes)dims.push(['classe','Classe']);dims.push(['cat','Categoria']);if(company.canais.length>1)dims.push(['canal','Canal']);dims.push(['prod','Produto']);
+  if(!dims.some(d=>d[0]===anoDim))anoDim=dims[0][0];
+  const de=document.getElementById('anoDim');de.innerHTML=dims.map(d=>`<button data-d="${d[0]}" class="${d[0]===anoDim?'active':''}">${d[1]}</button>`).join('');
+  de.onclick=(e)=>{const b=e.target.closest('button');if(!b)return;anoDim=b.dataset.d;renderAno();};
+  const si=document.getElementById('anoSearch');si.style.display=anoDim==='prod'?'':'none';si.value=anoQ;si.oninput=()=>{anoQ=si.value;renderAno();document.getElementById('anoSearch').focus();};
+  const keyFn={classe:(r)=>company.classes[company.catClass[r[4]]],cat:catName,canal:(r)=>company.canais[r[1]],prod:prodName}[anoDim];
+  const gA=agg(rA,keyFn),gB=agg(rB,keyFn);
+  let keys=[...new Set([...Object.keys(gA),...Object.keys(gB)])];
+  if(anoDim==='prod'&&anoQ)keys=keys.filter(x=>x.toLowerCase().includes(anoQ.toLowerCase()));
+  const val=(g,x)=>g[x]?g[x][M==='v'?'v':'q']:0;
+  keys.sort((x,y)=>(val(gB,y)+val(gA,y))-(val(gB,x)+val(gA,x)));
+  const shown=keys.slice(0,150);
+  const A=(g,x)=>g[x]||{q:0,v:0};
+  document.getElementById('anoHead').innerHTML='<tr><th>'+dims.find(d=>d[0]===anoDim)[1]+'</th>'+(HAS_VALUE?`<th class="num">Receita ${anoA}</th><th class="num">Receita ${anoB}</th><th class="num">Var.</th>`:'')+`<th class="num">Qtde ${anoA}</th><th class="num">Qtde ${anoB}</th><th class="num">Var.</th></tr>`;
+  document.getElementById('anoBody').innerHTML=shown.map(x=>{const a=A(gA,x),b=A(gB,x);return `<tr><td>${esc(x)}</td>`+(HAS_VALUE?`<td class="num">${brl(a.v)}</td><td class="num">${brl(b.v)}</td><td class="num">${varCell(b.v,a.v)}</td>`:'')+`<td class="num">${num1(a.q)}</td><td class="num">${num1(b.q)}</td><td class="num">${varCell(b.q,a.q)}</td></tr>`;}).join('')||'<tr><td colspan="7" class="empty">Nada encontrado.</td></tr>';
+  document.getElementById('anoNote').textContent=keys.length>shown.length?`Mostrando os ${shown.length} maiores de ${keys.length}. Use a busca para achar outros.`:'';
+}
+function deltaYear(b,a){const p=PCT(b,a);if(p===null)return '<div class="delta na">sem base de comparação</div>';const cls=Math.abs(p)<0.05?'flat':p>0?'up':'down';return `<div class="delta ${cls}">${cls==='flat'?'■':p>0?'▲':'▼'} ${(p>0?'+':'')+p.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})}% vs ${anoA}</div>`;}
+
 /* Insights */
 function table(headers,rows){return `<table><thead><tr>${headers.map((h,i)=>`<th${i?' class="num"':''}>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td${i?' class="num"':''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;}
 const VAR_LABEL='Receita', VAR_FMT=(v)=>brl(v);
@@ -410,7 +493,7 @@ function renderAll(){
   const rs=recs(),os=ords();
   document.getElementById('subtitle').textContent=company.name+' · '+dayLabel(from)+' a '+dayLabel(to)+'/'+dayDate(to).getUTCFullYear();
   document.getElementById('footer').textContent='Dados de vendas de produtos · '+company.name+' · '+iso(from).split('-').reverse().join('/')+' a '+iso(to).split('-').reverse().join('/');
-  renderKPIs(rs,os);renderWeekdayCat(rs);renderSeg(rs);renderRank(rs);renderDaily(rs,os);renderMensal();renderCurva(rs);renderInsights(rs,os);
+  renderKPIs(rs,os);renderWeekdayCat(rs);renderSeg(rs);renderRank(rs);renderDaily(rs,os);renderMensal();renderAno();renderCurva(rs);renderInsights(rs,os);
 }
 
 /* eventos */
