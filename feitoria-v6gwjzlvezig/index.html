@@ -106,6 +106,10 @@ footer{margin-top:26px;font-size:12px;color:var(--text2)}
       <div class="card full"><h3>Ranking de produtos</h3>
         <div class="controls"><select id="rankCategory"></select><input type="search" id="rankSearch" placeholder="Buscar produto"><select id="rankSort" hidden><option value="qtde">Ordenar por quantidade</option></select></div>
         <div class="table-scroll"><table><thead><tr><th>#</th><th>Produto</th><th>Categoria</th><th class="num">Qtde</th><th class="num">% do total</th><th class="num">Var. vs sem. ant.</th></tr></thead><tbody id="rankBody"></tbody></table></div></div>
+      <div class="card full" id="pcCard" style="display:none"><h3>Produtos por classe</h3>
+        <div class="controls"><select id="pcClass"></select><input type="search" id="pcSearch" placeholder="Buscar produto"><select id="pcSort"><option value="receita">Ordenar por receita</option><option value="qtde">Ordenar por quantidade</option></select></div>
+        <div class="hint" id="pcSummary" style="margin:2px 0 8px"></div>
+        <div class="table-scroll"><table><thead><tr><th>#</th><th>Produto</th><th>Categoria</th><th class="num">Qtde</th><th class="num">% da classe</th><th class="num">Var. vs sem. ant.</th></tr></thead><tbody id="pcBody"></tbody></table></div></div>
     </div>
   </div>
 
@@ -226,7 +230,7 @@ function setupCompany(){
   if(multiTurno) seg('Turno',company.turnos,turno,(v)=>{turno=v;setupFilters();renderAll();},document.getElementById('turnoFilter'));
   const notes=[];
   notes.push(company.hasOrders?'Esta empresa traz número da venda, então o painel mostra o número de atendimentos.':'Esta empresa exporta o relatório em formato resumido (sem número da venda): não há contagem de atendimentos.');
-  if(company.id==='serra') notes.push('Canais: Tap House (origem Balcony), Chopeira em Casa e Atacado (vendas sem origem informada, separadas conforme orientação).');
+  if(company.id==='serra') notes.push('Canais: Tap House (origem Balcony), Chopeira em Casa, Atacado e Eventos (conforme a origem informada no relatório).');
   if(dayMax-dayMin>45) notes.push(company.id==='casa'?'Histórico de janeiro/2025 em diante (dashboards anuais de 2025 e jan–out/2026, planilha de 01 a 15/11 e relatórios semanais). A aba Ano a ano compara os anos.':company.id==='feitoria'?'Histórico desde jun/2021: sistema antigo até 28/02/2026 (sem informação de turno, aparece como "Sem turno"; março/2026 ainda não incluído), depois relatório anual (a partir de 01/04) e semanas. A aba Ano a ano compara os anos.':'Histórico de abril em diante, vindo do relatório anual (mesmos dados da versão semanal onde se sobrepõem).');
   if(company.id==='casa') notes.push('Vendas sem origem informada foram incorporadas ao canal "Atendimento". Classes agrupam categorias (Produção, Restaurante, Bebidas restaurante, Loja, Cafés, Rotisseria, Vinhos); categorias fora dessa lista ficam em "Outros".');
   document.getElementById('companyHint').textContent=notes.join(' ');
@@ -297,6 +301,22 @@ function renderRank(rs){
   const prs=recsPrev();const pm={};if(prs)prs.forEach(r=>{pm[r[3]]=(pm[r[3]]||0)+r[6];});
   a.sort((x,y)=>sort==='qtde'?y.q-x.q:y.v-x.v);
   document.getElementById('rankBody').innerHTML=a.length?a.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(company.products[x.p])}</td><td>${esc(company.categories[x.c])}</td><td class="num">${num1(x.q)}</td><td class="num">${pct(tot?x.v/tot*100:0)}</td><td class="num">${prs?varCell(x.v,pm[x.p]||0):'—'}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">Sem vendas para este filtro.</td></tr>';
+}
+function renderClsProd(rs){
+  const card=document.getElementById('pcCard');
+  if(!company.classes){card.style.display='none';return;}
+  card.style.display='';
+  const sel=document.getElementById('pcClass');
+  if(sel.dataset.co!==company.id){sel.dataset.co=company.id;sel.innerHTML=company.classes.map((c,i)=>`<option value="${i}">${esc(c)}</option>`).join('');const t={};rs.forEach(r=>{const k=company.catClass[r[4]];t[k]=(t[k]||0)+r[6];});const b=Object.keys(t).sort((a,b)=>t[b]-t[a])[0];sel.value=b!==undefined?b:'0';}
+  const ci=parseInt(sel.value), q=document.getElementById('pcSearch').value.trim().toLowerCase(), sort=document.getElementById('pcSort').value;
+  const f=rs.filter(r=>company.catClass[r[4]]===ci);
+  const m={};f.forEach(r=>{const p=r[3];(m[p]||(m[p]={p,c:r[4],q:0,v:0}));m[p].q+=r[5];m[p].v+=r[6];});
+  const all=Object.values(m);const tot=all.reduce((s,x)=>s+x.v,0),totq=all.reduce((s,x)=>s+x.q,0);
+  let a=all.filter(x=>!q||company.products[x.p].toLowerCase().includes(q));
+  const prs=recsPrev();const pm={};if(prs)prs.forEach(r=>{if(company.catClass[r[4]]===ci)pm[r[3]]=(pm[r[3]]||0)+r[6];});
+  a.sort((x,y)=>sort==='qtde'?y.q-x.q:y.v-x.v);
+  document.getElementById('pcSummary').textContent=company.classes[ci]+': '+all.length+' produtos, '+num(totq)+' itens'+(HAS_VALUE?', '+brl(tot):'')+' no período.';
+  document.getElementById('pcBody').innerHTML=a.length?a.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(company.products[x.p])}</td><td>${esc(company.categories[x.c])}</td><td class="num">${num1(x.q)}</td><td class="num">${pct(tot?x.v/tot*100:0)}</td><td class="num">${prs?varCell(x.v,pm[x.p]||0):'—'}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">Sem vendas para esta classe.</td></tr>';
 }
 function renderDaily(rs,os){
   const m=agg(rs,(r)=>r[0]);const days=Object.keys(m).map(Number).sort((a,b)=>a-b);
@@ -493,7 +513,7 @@ function renderAll(){
   const rs=recs(),os=ords();
   document.getElementById('subtitle').textContent=company.name+' · '+dayLabel(from)+' a '+dayLabel(to)+'/'+dayDate(to).getUTCFullYear();
   document.getElementById('footer').textContent='Dados de vendas de produtos · '+company.name+' · '+iso(from).split('-').reverse().join('/')+' a '+iso(to).split('-').reverse().join('/');
-  renderKPIs(rs,os);renderWeekdayCat(rs);renderSeg(rs);renderRank(rs);renderDaily(rs,os);renderMensal();renderAno();renderCurva(rs);renderInsights(rs,os);
+  renderKPIs(rs,os);renderWeekdayCat(rs);renderSeg(rs);renderRank(rs);renderClsProd(rs);renderDaily(rs,os);renderMensal();renderAno();renderCurva(rs);renderInsights(rs,os);
 }
 
 /* eventos */
@@ -508,6 +528,8 @@ fi.addEventListener('change',()=>{if(fi.value){from=Math.min(isoToDay(fi.value),
 ti.addEventListener('change',()=>{if(ti.value){to=Math.max(isoToDay(ti.value),from);curvaSel=null;syncDates();renderAll();}});
 document.getElementById('resetDates').addEventListener('click',()=>{from=dayMin;to=dayMax;curvaSel=null;syncDates();renderAll();});
 ['rankCategory','rankSort'].forEach(id=>document.getElementById(id).addEventListener('change',()=>renderRank(recs())));
+['pcClass','pcSort'].forEach(id=>document.getElementById(id).addEventListener('change',()=>renderClsProd(recs())));
+document.getElementById('pcSearch').addEventListener('input',()=>renderClsProd(recs()));
 document.getElementById('rankSearch').addEventListener('input',()=>renderRank(recs()));
 document.getElementById('curvaMode').addEventListener('click',(e)=>{const b=e.target.closest('button');if(!b)return;curvaMode=b.dataset.m;curvaSel=null;document.querySelectorAll('#curvaMode button').forEach(x=>x.classList.toggle('active',x===b));renderCurva(recs());});
 document.getElementById('curvaMetric').addEventListener('click',(e)=>{const b=e.target.closest('button');if(!b)return;curvaMetric=b.dataset.k;document.querySelectorAll('#curvaMetric button').forEach(x=>x.classList.toggle('active',x===b));renderCurva(recs());});
